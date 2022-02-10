@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from typing import (
+    Callable,
     TypeVar,
     Generic,
     Optional,
@@ -9,13 +10,16 @@ from typing import (
     Mapping,
     Type,
 )
-
+import typing
+if typing.TYPE_CHECKING:
+    from .wrappers import FilteredSpace, TransformedSpace
+    from .predicates import Predicate
 import numpy as np
 
 from gym.utils import seeding
 
-
 T_cov = TypeVar("T_cov", covariant=True)
+V_cov = TypeVar("V_cov", covariant=True)
 
 
 class Space(Generic[T_cov]):
@@ -110,3 +114,50 @@ class Space(Generic[T_cov]):
         """Convert a JSONable data type to a batch of samples from this space."""
         # By default, assume identity is JSONable
         return sample_n
+
+    def where(self, *assumptions: Predicate[T_cov]) -> FilteredSpace[T_cov]:
+        """Adds assumptions to this space, restricting the kind of samples which are considered
+        within it.
+
+        ```python
+        space: Space[Discrete] = Discretes().where(lambda n: n % 2 == 0)
+
+        assert Discrete(2) in space
+        assert Discrete(3) not in space
+        ```
+        """
+        from .wrappers import FilteredSpace 
+        return FilteredSpace(self, predicates=list(assumptions))
+
+    def map(self, *transforms: Callable[[T_cov], V_cov]) -> "TransformedSpace[V_cov]":
+        """IDEA:
+        Adds a transformation on top of this space.
+        
+        The transformation must be invertible for the `contains` method of the resulting space to
+        work. A good way of making sure this is possible is to use the members of the built-in
+        `operators` package.
+
+        ```python
+        space: Discrete = Discretes().map(lambda x: x * 2)
+
+        a = Discrete(10)
+        b = Discrete(10).map(lambda x: x * 2)
+        assert 5 in a
+        assert 5 in b  # idea
+
+        assert 11 not in a
+        assert 11 in b  # IDEA: if the transformation is reversible, we can do this. 
+        ```
+        """
+        from .wrappers import TransformedSpace
+        transform: Callable[[T_cov], V_cov] = transforms[0] if len(transforms) == 1 else Compose(transforms)
+        return TransformedSpace(self, transform=transform)
+
+
+from typing import List
+class Compose(List[Callable]):
+    def __call__(self, input):
+        out = input
+        for transform in self:
+            out = transform(out)
+        return out
