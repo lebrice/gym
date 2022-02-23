@@ -9,17 +9,22 @@ from typing import (
     Iterable,
     Mapping,
     Type,
+    Union,
 )
 import typing
+
 if typing.TYPE_CHECKING:
-    from .wrappers import FilteredSpace, TransformedSpace
-    from .predicates import Predicate
+    from .transform import FilteredSpace, Transform, TransformedSpace
+    from .filter import Predicate
 import numpy as np
 
 from gym.utils import seeding
 
+V = TypeVar("V")
 T_cov = TypeVar("T_cov", covariant=True)
 V_cov = TypeVar("V_cov", covariant=True)
+
+from typing import List
 
 
 class Space(Generic[T_cov]):
@@ -126,38 +131,108 @@ class Space(Generic[T_cov]):
         assert Discrete(3) not in space
         ```
         """
-        from .wrappers import FilteredSpace 
+        from .transform import FilteredSpace
+
         return FilteredSpace(self, predicates=list(assumptions))
 
-    def map(self, *transforms: Callable[[T_cov], V_cov]) -> "TransformedSpace[V_cov]":
-        """IDEA:
-        Adds a transformation on top of this space.
+    def map(
+        self,
+        transform: Callable[[T_cov], V] | Sequence[Callable],
+        inverse_transforms: Callable[[V], T_cov] | Sequence[Callable] | None = None,
+    ) -> "TransformedSpace[V]":
+        """ Returns a space which applies a transformation to the samples of this space.
         
-        The transformation must be invertible for the `contains` method of the resulting space to
-        work. A good way of making sure this is possible is to use the members of the built-in
+        >>> from gym.spaces import Box, Discrete
+        >>> space = Box(0, 1, seed=123).map(lambda x: x * 2 + 1)
+        >>> space.sample()
+        2.3647037744522095
+        
+        NOTE: For the `__contains__` method of the resulting space to work, you have to either:
+        - Pass a value for the `inverse_transform` argument, OR
+        - Pass a callable to `transform` that has an `__invert__` method defined.
+        
+        A good way of making sure this is possible is to use the members of the built-in
         `operators` package.
 
-        ```python
-        space: Discrete = Discretes().map(lambda x: x * 2)
+        >>> from gym.spaces import Discrete
+        >>> a = Discrete(10)
+        >>> b = Discrete(10).map(lambda x: x * 2, lambda y: y // 2)
+        >>> 6 in a
+        True
+        >>> 6 in b
+        True
+        >>> 12 in a
+        False
+        >>> 12 in b
+        True
+        
+        Applying multiple transforms:
+        
+        >>> from gym.spaces.transform import Compose
+        >>> s = Box(0, 1).map(Compose([lambda x: x + 1, lambda x: x * 2]))
+        >>> s.sample()
+        3.4693998098373413
 
-        a = Discrete(10)
-        b = Discrete(10).map(lambda x: x * 2)
-        assert 5 in a
-        assert 5 in b  # idea
-
-        assert 11 not in a
-        assert 11 in b  # IDEA: if the transformation is reversible, we can do this. 
-        ```
         """
-        from .wrappers import TransformedSpace
-        transform: Callable[[T_cov], V_cov] = transforms[0] if len(transforms) == 1 else Compose(transforms)
-        return TransformedSpace(self, transform=transform)
+        from .transform import TransformedSpace, Compose
+
+        if not callable(transform):
+            raise RuntimeError("Arg to `map` needs to be a callable.")
+
+        if inverse_transforms and not callable(inverse_transforms):
+            raise RuntimeError(
+                "inverse_transforms needs to either be None or a callable."
+            )
+        return TransformedSpace(
+            self, transform=transform, inverse_transform=inverse_transforms
+        )
 
 
-from typing import List
-class Compose(List[Callable]):
-    def __call__(self, input):
-        out = input
-        for transform in self:
-            out = transform(out)
-        return out
+class SpaceWrapper(Space[T_cov]):
+    """Base class for wrapper around spaces."""
+
+    def __init__(
+        self,
+        space: Space,
+        shape: Optional[Sequence[int]] = None,
+        dtype: Optional[Type | str] = None,
+        seed: Optional[int] = None,
+    ):
+        super().__init__(
+            shape=shape if shape is not None else space.shape,
+            dtype=dtype or space.dtype,
+            seed=seed,
+        )
+        self.space = space
+
+    def __getattr__(self, attr: str):
+        if attr.startswith("_"):
+            raise AttributeError(f"Attempted to get missing private attribute '{attr}'")
+        return getattr(self.space, attr)
+
+    def seed(self, seed: Optional[int] = None):
+        """Seed the rng of the wrapped space."""
+        return self.space.seed(seed)
+
+    def sample(self) -> T_cov:
+        """Take a sample from the wrapped space."""
+        return self.space.sample()
+
+    def contains(self, x) -> bool:
+        """Checks if the wrapped space contains this sample."""
+        return self.space.contains(x)
+
+    def __str__(self):
+        return f"<{type(self).__name__}{self.space}>"
+
+    def __repr__(self) -> str:
+        return str(self)
+
+    def to_jsonable(self, sample_n):
+        """Convert a batch of samples from this space to a JSONable data type."""
+        return self.space.to_jsonable(sample_n)
+
+    def from_jsonable(self, sample_n):
+        """Convert a JSONable data type to a batch of samples from this space."""
+        return self.space.from_jsonable(sample_n)
+

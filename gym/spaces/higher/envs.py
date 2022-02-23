@@ -33,17 +33,18 @@ D = TypeVar("D", bound=Discrete)
 
 E = TypeVar("E", bound=gym.Env, covariant=True)
 HigherSpace = Space
-from ..predicates import MatchesProperties
-from .spaces_registry import SpacesRegistry
+from ..filter import MatchesProperties
+from .spaces_registry import SpacesRegistry, SpacesSpec, ObjectWithSpaces
+from gym.envs.registration import EnvRegistry
+from gym.envs.registration import registry
 
-
-class EnvSpace(Space[E], MatchesProperties):
+class Envs(Space[E], MatchesProperties):
     def __init__(
         self,
         observation_space: Union[HigherSpace, Predicate[Space]] = None,
         action_space: Union[HigherSpace, Predicate[Space]] = None,
         reward_space: Union[HigherSpace, Predicate[Space]] = None,
-        env_registry: EnvRegistry = gym.envs.registration.registry,
+        env_registry: EnvRegistry = registry,
         space_registry: SpacesRegistry = None,
         seed: int = None,
     ):
@@ -56,7 +57,7 @@ class EnvSpace(Space[E], MatchesProperties):
             space_registry if space_registry is not None else SpacesRegistry()
         )
 
-    def contains(self, x: E) -> bool:
+    def contains(self, x: Union[gym.Env, Any]) -> bool:
         if not isinstance(x, gym.Env):
             return False
         return self._fits_predicates(x)
@@ -80,14 +81,6 @@ class EnvSpace(Space[E], MatchesProperties):
         env_spec = self.np_random.choice(self.compatible_envs())  # type: ignore
         return env_spec.make()
 
-    @property
-    def _spaces(self) -> SpacesSpec:
-        return SpacesSpec(
-            observation_space=self.observation_space,
-            action_space=self.action_space,
-            reward_space=self.reward_space,
-        )
-
     def compatible_envs(self) -> List[EnvSpec]:
         """Returns a list of the specs of all the known environmets that fit within this space.
 
@@ -97,7 +90,7 @@ class EnvSpace(Space[E], MatchesProperties):
             Dict mapping from env id to environment spec.
         """
         compatible_env_specs: List[EnvSpec] = []
-        env_spec: gym.envs.registration.EnvSpec
+        env_spec: EnvSpec
         for env_spec in self.env_registry.all():
             spaces = self.space_registry.get(env_spec.id)
             if spaces and self._fits_predicates(spaces):

@@ -7,7 +7,7 @@ import numpy as np
 from gym.spaces.box import Box
 from gym.spaces.space import Space
 
-from ..predicates import Predicate
+from ..filter import Predicate
 from .space import HigherSpace
 
 Shape = Tuple[int, ...]

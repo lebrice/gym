@@ -7,7 +7,7 @@ import numpy as np
 from gym.spaces.discrete import Discrete
 from gym.spaces.space import Space
 
-from ..predicates import Predicate
+from ..filter import Predicate
 from .space import HigherSpace
 
 D_cov = TypeVar("D_cov", bound=Discrete, covariant=True)
