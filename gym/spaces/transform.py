@@ -135,6 +135,9 @@ class TransformedSpace(SpaceWrapper[T_cov]):
             return False
         else:
             return super().contains(x_original)
+    
+    def __str__(self):
+        return f"{type(self).__name__}({self.space}, transform={self.transform})>"
 
 
 @dataclass(frozen=True)

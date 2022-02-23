@@ -38,7 +38,7 @@ from gym.spaces import Box, Discrete, Space
 def test_sample_from_env_space():
     """IDEA: sample one of the environments that matches the specification!"""
     space_of_envs: Space[Env] = Envs(
-        observation_space=Boxes(shape=lambda shape: np.prod(shape) < 100),
+        observation_space=Boxes(shape=lambda value: bool(np.prod(value) < 100)),
         action_space=Discretes(n=lambda n: n <= 10),
     )
 
@@ -51,19 +51,6 @@ def test_sample_from_env_space():
     eligible_env = space_of_envs.sample()
     assert isinstance(eligible_env, gym.Env)
     assert eligible_env in space_of_envs
-
-
-from .union import UnionSpace
-
-
-def test_union():
-    space = UnionSpace(Box(0, 1), Discrete(10))
-    assert 0.5 in space
-    assert 4 in space
-
-    samples = [space.sample() for _ in range(100)]
-    assert not all(isinstance(sample, int) for sample in samples)
-    assert not all(isinstance(sample, float) for sample in samples)
 
 
 def test_where():

@@ -3,12 +3,11 @@ from __future__ import annotations
 from typing import Any, Optional, Type, TypeVar, Union
 
 import numpy as np
-
 from gym.spaces.discrete import Discrete
 from gym.spaces.space import Space
+from gym.spaces.filter import Predicate
+from gym.spaces.higher.space import HigherSpace
 
-from ..filter import Predicate
-from .space import HigherSpace
 
 D_cov = TypeVar("D_cov", bound=Discrete, covariant=True)
 MAX_SAMPLING_ATTEMPTS = 100

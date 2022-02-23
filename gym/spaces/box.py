@@ -179,6 +179,38 @@ class Box(Space[np.ndarray]):
             and np.allclose(self.high, other.high)
         )
 
+    def __add__(self, other):
+        if not isinstance(other, (int, float, np.ndarray)):
+            return NotImplemented
+        return type(self)(low=self.low + other, high=self.high + other)
+
+    def __radd__(self, other):
+        return self + other
+
+    def __sub__(self, other):
+        if not isinstance(other, (int, float, np.ndarray)):
+            return NotImplemented
+        return type(self)(low=self.low - other, high=self.high - other)
+
+    def __rsub__(self, other):
+        # e.g.:
+        # 2 - Box(0, 1) -> Box(1, 2)
+        # therefore, in general:
+        # V - Box(A, B) -> Box(V-B, V-A)
+        if not isinstance(other, (int, float, np.ndarray)):
+            return NotImplemented
+        return type(self)(low=other - self.high, high=other - self.low)
+
+    def __mul__(self, other):
+        if not isinstance(other, (int, float, np.ndarray)):
+            return NotImplemented
+        return type(self)(low=self.low * other, high=self.high * other)
+
+    def __rmul__(self, other):
+        if not isinstance(other, (int, float, np.ndarray)):
+            return NotImplemented
+        return self * other
+
 
 def get_inf(dtype, sign: str) -> SupportsFloat:
     """Returns an infinite that doesn't break things.

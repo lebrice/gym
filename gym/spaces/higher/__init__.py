@@ -15,3 +15,7 @@ cartpole = gym.make("CartPole-v1")
 assert cartpole in algo_space
 ```
 """
+from .space import HigherSpace
+from .boxes import Boxes
+from .discretes import Discretes
+from .envs import Envs

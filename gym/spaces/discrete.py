@@ -12,8 +12,8 @@ class Discrete(Space[int]):
 
     Example::
 
-        >>> Discrete(2)
-        >>> Discrete(3, start=-1)  # {-1, 0, 1}
+        >>> space = Discrete(2)
+        >>> space = Discrete(3, start=-1)  # {-1, 0, 1}
 
     """
 
@@ -49,3 +49,47 @@ class Discrete(Space[int]):
             and self.n == other.n
             and self.start == other.start
         )
+
+    def __add__(self, other):
+        if not isinstance(other, (int, float, np.ndarray)):
+            return NotImplemented
+        if isinstance(other, int):
+            return type(self)(n=self.n + other, start=self.start + other)
+        from .transform import Add
+        return self.map(Add(other))
+
+    def __radd__(self, other):
+        return self + other
+
+    def __sub__(self, other):
+        if not isinstance(other, (int, float, np.ndarray)):
+            return NotImplemented
+        if isinstance(other, int):
+            return type(self)(n=self.n - other, start=self.start - other)
+        from .transform import Subtract
+        return self.map(Subtract(other))
+
+    def __rsub__(self, other):
+        # e.g. 10 - Discrete(5, start=1) -> Discrete(9, start=5)
+        if not isinstance(other, (int, float, np.ndarray)):
+            return NotImplemented
+        # e.g. 10 - Discrete(4, start=1) -> Discrete(9, start=6)
+        if isinstance(other, int):
+            return type(self)(n = other-self.start, start=other-self.n)
+        # TODO: Double-check that this makes sense.
+        from .transform import Add
+        return (-self).map(Add(other))
+
+    def __neg__(self):
+        return type(self)(n=-self.n, start=-self.start)
+ 
+    def __mul__(self, other):
+        if not isinstance(other, (int, float, np.ndarray)):
+            return NotImplemented
+        from .transform import Multiply
+        return self.map(Multiply(other))
+
+    def __rmul__(self, other):
+        if not isinstance(other, (int, float, np.ndarray)):
+            return NotImplemented
+        return self * other

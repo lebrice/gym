@@ -1,7 +1,7 @@
 
 from __future__ import annotations
 from abc import abstractmethod
-from typing import Callable, TypeVar, Optional, Sequence, Type
+from typing import Callable, Generic, TypeVar, Optional, Sequence, Type
 from gym.spaces.space import Space
 from typing import List
 from .space import SpaceWrapper
@@ -11,13 +11,13 @@ from typing import Protocol
 T_cot = TypeVar("T_cot", contravariant=True)
 T = TypeVar("T")
 
+Predicate = Callable[[T_cot], bool]
+# class Predicate(Protocol[T_cot]):
+#     def __call__(self, T_cot) -> bool:
+#         ...
 
-class Predicate(Protocol[T_cot]):
-    def __call__(self, value: T_cot) -> bool:
-        ...
 
-
-class MatchesProperties(Predicate[T_cot]):
+class MatchesProperties(Generic[T_cot]):
     """
     NOTE:
     - If a predicate for a given attribute is `None`, then it isn't checked.

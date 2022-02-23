@@ -6,9 +6,8 @@ import numpy as np
 
 from gym.spaces.box import Box
 from gym.spaces.space import Space
-
-from ..filter import Predicate
-from .space import HigherSpace
+from gym.spaces.filter import Predicate
+from gym.spaces.higher.space import HigherSpace
 
 Shape = Tuple[int, ...]
 DType = Union[np.dtype, Type]

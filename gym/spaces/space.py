@@ -169,9 +169,9 @@ class Space(Generic[T_cov]):
         Applying multiple transforms:
         
         >>> from gym.spaces.transform import Compose
-        >>> s = Box(0, 1).map(Compose([lambda x: x + 1, lambda x: x * 2]))
+        >>> s = Box(0, 1, seed=123).map(Compose([lambda x: x + 1, lambda x: x * 2]))
         >>> s.sample()
-        3.4693998098373413
+        3.3647037744522095
 
         """
         from .transform import TransformedSpace, Compose
@@ -235,4 +235,3 @@ class SpaceWrapper(Space[T_cov]):
     def from_jsonable(self, sample_n):
         """Convert a JSONable data type to a batch of samples from this space."""
         return self.space.from_jsonable(sample_n)
-

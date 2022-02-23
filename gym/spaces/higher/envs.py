@@ -33,10 +33,11 @@ D = TypeVar("D", bound=Discrete)
 
 E = TypeVar("E", bound=gym.Env, covariant=True)
 HigherSpace = Space
-from ..filter import MatchesProperties
-from .spaces_registry import SpacesRegistry, SpacesSpec, ObjectWithSpaces
+from gym.spaces.filter import MatchesProperties
+from gym.spaces.higher.spaces_registry import SpacesRegistry, ObjectWithSpaces
 from gym.envs.registration import EnvRegistry
 from gym.envs.registration import registry
+
 
 class Envs(Space[E], MatchesProperties):
     def __init__(
