@@ -120,6 +120,9 @@ class Space(Generic[T_cov]):
         # By default, assume identity is JSONable
         return sample_n
 
+    def __call__(self, value) -> bool:
+        return self.contains(value)
+
     def where(self, *assumptions: Predicate[T_cov]) -> FilteredSpace[T_cov]:
         """Adds assumptions to this space, restricting the kind of samples which are considered
         within it.

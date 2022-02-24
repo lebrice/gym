@@ -5,7 +5,7 @@ from typing import Any, Optional, Type, TypeVar, Union
 import numpy as np
 from gym.spaces.discrete import Discrete
 from gym.spaces.space import Space
-from gym.spaces.filter import Predicate
+from gym.spaces.other.filter import Predicate
 from gym.spaces.higher.space import HigherSpace
 
 

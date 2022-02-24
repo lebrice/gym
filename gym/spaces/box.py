@@ -152,7 +152,7 @@ class Box(Space[np.ndarray]):
 
     def contains(self, x) -> bool:
         if not isinstance(x, np.ndarray):
-            logger.warn("Casting input x to numpy array.")
+            logger.warn(f"Casting input x of type {type(x)} to numpy array.")
             x = np.asarray(x, dtype=self.dtype)
 
         return bool(

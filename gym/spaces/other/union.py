@@ -21,10 +21,19 @@ class UnionSpace(Space[Union[A, B]]):
         *spaces: Union[Space[A], Space[B]],
         probabilities: Sequence[float] = None,
         seed: Optional[int] = None,
+        sample_from_index: int = None,
     ):
         super().__init__(seed=seed)
         self.spaces = spaces
         self.n = len(self.spaces)
+        if sample_from_index is not None:
+            if probabilities is not None:
+                raise RuntimeError(
+                    f"Can only use one of `sample_from_index` and `probabilities."
+                )
+            probabilities = [
+                1.0 if i == sample_from_index else 0.0 for i in range(self.n)
+            ]
         self.probabilities = list(probabilities or np.ones(self.n) / self.n)
 
     def sample(self) -> Union[A, B]:

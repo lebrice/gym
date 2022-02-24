@@ -1,5 +1,5 @@
 """Space of None."""
-from typing import Any, Optional, Sequence, Type
+from typing import Any
 
 from gym.spaces.space import Space
 

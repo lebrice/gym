@@ -6,7 +6,7 @@ import numpy as np
 
 from gym.spaces.box import Box
 from gym.spaces.space import Space
-from gym.spaces.filter import Predicate
+from gym.spaces.other.filter import Predicate, ValueOrPredicateOrSpace
 from gym.spaces.higher.space import HigherSpace
 
 Shape = Tuple[int, ...]
@@ -20,29 +20,29 @@ class Boxes(HigherSpace[B]):
 
     def __init__(
         self,
-        low: Union[Bound, Predicate[Bound]] = None,
-        high: Union[Bound, Predicate[Bound]] = None,
-        shape: Union[Shape, Predicate[Shape]] = None,
-        dtype: Union[DType, Predicate[DType]] = None,
-        space_dtype: Type[B] = None,
+        low: ValueOrPredicateOrSpace[Bound] = None,
+        high: ValueOrPredicateOrSpace[Bound] = None,
+        shape: ValueOrPredicateOrSpace[Shape] = None,
+        dtype: ValueOrPredicateOrSpace[DType] = None,
+        space_dtype: Type[B] = Box,  # type: ignore
     ) -> None:
         super().__init__(shape=None, dtype=None)
         self.box_shape: Optional[Union[Shape, Predicate[Shape]]] = shape  # type: ignore
         self.box_dtype = dtype
         self.low = low
         self.high = high
-        self.space_dtype: Type[B] = space_dtype or Box  # type: ignore
+        self.space_dtype: Type[B] = space_dtype
 
     @property
-    def shape(self) -> Optional[Union[Shape, Predicate[Shape]]]:  # type: ignore
+    def shape(self) -> Optional[ValueOrPredicateOrSpace[Shape]]:  # type: ignore
         return self.box_shape
 
     @property
-    def dtype(self) -> Optional[Union[DType, Predicate[DType]]]:  # type: ignore
+    def dtype(self) -> Optional[ValueOrPredicateOrSpace[DType]]:  # type: ignore
         return self.box_dtype
 
     @dtype.setter
-    def dtype(self, v: Optional[Union[DType, Predicate[DType]]]) -> None:
+    def dtype(self, v: Optional[ValueOrPredicateOrSpace[DType]]) -> None:
         self.box_dtype = v
 
     def __repr__(self) -> str:
@@ -51,13 +51,12 @@ class Boxes(HigherSpace[B]):
     def sample(self) -> B:
         """Sample a box space from this distribution."""
         if isinstance(self.low, Space) and isinstance(self.high, Space):
-            # TODO: Doesn't quite work: Would need to make sure that low <= high everywhere.
-
             lower_bound = self.low.sample()
             assert isinstance(self.high, Box)
             interval_space = Box(low=lower_bound, high=self.high.high)
-
-            return self.space_dtype(low=self.low.sample(), high=self.high.sample())
+            upper_bound = interval_space.sample()
+            # TODO: Make sure that low/high fit the dtype, if specified.
+            return self.space_dtype(low=lower_bound, high=upper_bound)
         raise NotImplementedError()
 
     def contains(self, x: Any) -> bool:

@@ -5,9 +5,23 @@ import functools
 import inspect
 from abc import abstractmethod
 from logging import getLogger as get_logger
-from typing import (Any, Callable, Dict, Generic, Iterable, List, Mapping,
-                    Optional, Protocol, Sequence, Tuple, Type, TypeVar, Union,
-                    cast)
+from typing import (
+    Any,
+    Callable,
+    Dict,
+    Generic,
+    Iterable,
+    List,
+    Mapping,
+    Optional,
+    Protocol,
+    Sequence,
+    Tuple,
+    Type,
+    TypeVar,
+    Union,
+    cast,
+)
 
 import numpy as np
 
@@ -33,7 +47,7 @@ D = TypeVar("D", bound=Discrete)
 
 E = TypeVar("E", bound=gym.Env, covariant=True)
 HigherSpace = Space
-from gym.spaces.filter import MatchesProperties
+from gym.spaces.other.filter import MatchesProperties
 from gym.spaces.higher.spaces_registry import SpacesRegistry, ObjectWithSpaces
 from gym.envs.registration import EnvRegistry
 from gym.envs.registration import registry
@@ -83,7 +97,7 @@ class Envs(Space[E], MatchesProperties):
         return env_spec.make()
 
     def compatible_envs(self) -> List[EnvSpec]:
-        """Returns a list of the specs of all the known environmets that fit within this space.
+        """Returns a list of the specs of all the known environments that fit within this space.
 
         Returns
         -------

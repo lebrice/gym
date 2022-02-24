@@ -6,8 +6,18 @@ import inspect
 from dataclasses import dataclass
 from functools import singledispatch
 from logging import getLogger as get_logger
-from typing import (Dict, Iterable, Iterator, Mapping, Optional, Protocol, Tuple, Type,
-                    TypeVar, Union)
+from typing import (
+    Dict,
+    Iterable,
+    Iterator,
+    Mapping,
+    Optional,
+    Protocol,
+    Tuple,
+    Type,
+    TypeVar,
+    Union,
+)
 
 import numpy as np
 
@@ -17,7 +27,7 @@ from gym import Space
 from gym.envs.registration import EnvRegistry, EnvSpec
 from gym.error import Error as GymError
 
-from ..filter import Predicate
+from gym.spaces.other.filter import Predicate
 from .space import HigherSpace
 
 logger = get_logger(__name__)
@@ -101,6 +111,7 @@ class SpacesRegistry(Mapping[str, Optional[SpacesSpec]]):
             _known_spaces[env_id] = spaces
         return spaces
 
+
 def _get_spaces_from_temp_env(env_spec: EnvSpec) -> Optional[SpacesSpec]:
     try:
         env = env_spec.make()
@@ -117,6 +128,7 @@ def _get_spaces_from_temp_env(env_spec: EnvSpec) -> Optional[SpacesSpec]:
     env.close()
     del env
     return spaces
+
 
 def _get_spaces_from_entry_point(env_spec: EnvSpec) -> Optional[SpacesSpec]:
     # NOTE: As an intermediate, it might be possible for some envs to just set the
@@ -139,9 +151,7 @@ def _get_spaces_from_entry_point(env_spec: EnvSpec) -> Optional[SpacesSpec]:
             spaces = SpacesSpec(
                 observation_space=copy.deepcopy(env_class.observation_space),
                 action_space=copy.deepcopy(env_class.action_space),
-                reward_space=copy.deepcopy(
-                    getattr(env_class, "reward_space", None)
-                ),
+                reward_space=copy.deepcopy(getattr(env_class, "reward_space", None)),
             )
             return spaces
     return None
