@@ -89,7 +89,7 @@ class Discrete(Space[int]):
     def __mul__(self, other):
         if not isinstance(other, (int, float, np.ndarray)):
             return NotImplemented
-        from .transform import Multiply
+        from gym.spaces.other.transform import Multiply
 
         return self.map(Multiply(other))
 

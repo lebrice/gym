@@ -1,6 +1,6 @@
-
-from gym.spaces.union import UnionSpace
+from gym.spaces.other.union import UnionSpace
 from gym.spaces import Box, Discrete
+
 
 def test_union():
     space = UnionSpace(Box(0, 1), Discrete(10), seed=123)

@@ -14,9 +14,9 @@ class ImageSpace(Box):
         seed: Optional[int] = None,
     ) -> None:
         super().__init__(low, high, shape=shape, dtype=dtype)
-        if len(self.shape) not in {3, 4}:
+        if len(self.shape) not in {2, 3, 4}:
             raise RuntimeError(
-                f"Can only create ImageSpaces when shape has 3 or 4 dimensions."
+                f"Can only create ImageSpaces when shape has 2, 3 or 4 dimensions."
             )
 
     def contains(self, x) -> bool:
@@ -29,7 +29,9 @@ class ImageSpace(Box):
         return self.shape[0] if len(self.shape) == 4 else None
 
     @property
-    def channels(self) -> int:
+    def channels(self) -> Optional[int]:
+        if len(self.shape) == 2:
+            return None
         return self.shape[self._format.index("C")]
 
     @property
@@ -46,6 +48,8 @@ class ImageSpace(Box):
 
     @property
     def _format(self) -> str:
+        if len(self.shape) == 2:
+            return "HW"
         format = "HWC" if self.is_channels_first else "CHW"
         if self.batch_size is not None:
             format = "N" + format
@@ -63,10 +67,13 @@ class PILImages(Space[PILImage]):
         self,
         low: Union[SupportsFloat, np.ndarray],
         high: Union[SupportsFloat, np.ndarray],
-        shape: Union[Tuple[int, int, int], Tuple[int, int, int, int]] = None,
+        shape: Union[Tuple[int, int], Tuple[int, int, int], Tuple[int, int, int, int]],
         seed: Optional[int] = None,
     ) -> None:
         super().__init__(seed=seed)
+        if len(shape) == 2:
+            # TODO: no channels is annoying but does exist.
+            pass
         self.box = ImageSpace(low=low, high=high, shape=shape, seed=seed)
 
     def sample(self) -> PILImage:

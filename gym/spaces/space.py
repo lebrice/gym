@@ -134,7 +134,7 @@ class Space(Generic[T_cov]):
         assert Discrete(3) not in space
         ```
         """
-        from .transform import FilteredSpace
+        from gym.spaces.other.filter import FilteredSpace
 
         return FilteredSpace(self, predicates=list(assumptions))
 
@@ -177,7 +177,7 @@ class Space(Generic[T_cov]):
         3.3647037744522095
 
         """
-        from .transform import TransformedSpace, Compose
+        from gym.spaces.other.transform import TransformedSpace, Compose
 
         if not callable(transform):
             raise RuntimeError("Arg to `map` needs to be a callable.")

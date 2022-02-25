@@ -38,8 +38,27 @@ class Datasets(Space[Dataset[T_cov]]):
                 # IF we have a length criteria, and the dataset doesn't have a length, return False.
                 return False
             else:
+                if isinstance(self.length, int):
+                    return l == self.length
                 # IF we have a length criteria, and the dataset's length doesn't match it, then No.
                 if not self.length(l):
                     return False
         # If everything is met, then yay. the dataset is a part of this space.
         return True
+
+
+from gym.spaces.tuple import Tuple as TupleSpace
+from gym.spaces.box import Box
+from gym.spaces.discrete import Discrete
+from torchvision.datasets import MNIST, CIFAR10
+from pathlib import Path
+from ..other.image import PILImages, ImageSpace
+from gym.spaces.other.transform import ToTorch
+import numpy as np
+
+d = MNIST(str(Path.home() / "data"), download=True)
+x, y = d[0]
+MnistSpace = Datasets(
+    item=TupleSpace([PILImages(0, 255, (28, 28)), Discrete(10)]),
+    length=Discrete(len(d) + 1),
+)
